@@ -1,0 +1,6 @@
+# Runtime dependencies for the IDOR/BAC toolkit.
+requests>=2.31.0
+PyYAML>=6.0
+
+# Only needed to run the local demo target (demo/vulnerable_app.py):
+flask>=3.0.0

@@ -1,0 +1,72 @@
+# Example scan configuration for the IDOR/BAC toolkit.
+#
+# Secrets never live in this file. Use ${env:VAR} markers and export the real
+# values in your shell / CI secret store:
+#
+#   export USER_A_TOKEN=...
+#   export USER_B_TOKEN=...
+#   export ADMIN_TOKEN=...
+#
+# Then run:  python -m idor_bac.cli run --config configs/example.yaml --out report
+
+base_url: "http://127.0.0.1:8000"
+
+# Turn TLS verification off ONLY for local/self-signed test targets.
+verify_tls: true
+allow_redirects: false
+timeout: 15
+include_unauthenticated: true
+
+identities:
+  - name: user_a
+    note: "Owns invoices 1001 and 1002"
+    headers:
+      Authorization: "Bearer ${env:USER_A_TOKEN}"
+    owned_ids:
+      invoice: ["1001", "1002"]
+
+  - name: user_b
+    note: "Different account, should NOT see user_a's data"
+    headers:
+      Authorization: "Bearer ${env:USER_B_TOKEN}"
+    owned_ids:
+      invoice: ["2001"]
+
+  - name: admin
+    note: "Allowed broad access"
+    privileged: true  # admin successes are expected, not reported as findings
+    headers:
+      Authorization: "Bearer ${env:ADMIN_TOKEN}"
+
+# Requests captured from your proxy. `owner` marks who legitimately owns the
+# object; every other identity is replayed against it and expected to be denied.
+requests:
+  - name: "read user_a invoice 1001"
+    method: GET
+    url: "/api/invoices/1001"
+    owner: user_a
+    auth_header_keys: ["authorization"]
+
+  - name: "read user_a invoice 1002"
+    method: GET
+    url: "/api/invoices/1002"
+    owner: user_a
+
+  - name: "update user_a invoice 1001"
+    method: PUT
+    url: "/api/invoices/1001"
+    owner: user_a
+    body: '{"amount": 4200}'
+    headers:
+      Content-Type: "application/json"
+
+  - name: "read profile by id"
+    method: GET
+    url: "/api/users/1001/profile"
+    owner: user_a
+
+# You can also pull requests from proxy exports instead of listing them:
+# har_files:
+#   - "captures/user_a.har"
+# raw_http_files:
+#   - "captures/get_invoice.txt"

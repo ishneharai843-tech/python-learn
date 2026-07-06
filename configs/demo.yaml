@@ -1,0 +1,34 @@
+# Config for the bundled demo target (demo/vulnerable_app.py).
+# Tokens are the demo's fixed test tokens, so no env vars are needed here.
+base_url: "http://127.0.0.1:8000"
+verify_tls: false
+include_unauthenticated: true
+
+identities:
+  - name: user_a
+    headers:
+      Authorization: "Bearer token-user-a"
+  - name: user_b
+    headers:
+      Authorization: "Bearer token-user-b"
+  - name: admin
+    privileged: true
+    headers:
+      Authorization: "Bearer token-admin"
+
+requests:
+  - name: "read user_a invoice 1001 (VULNERABLE endpoint)"
+    method: GET
+    url: "/api/invoices/1001"
+    owner: user_a
+  - name: "update user_a invoice 1001 (VULNERABLE endpoint)"
+    method: PUT
+    url: "/api/invoices/1001"
+    owner: user_a
+    body: '{"amount": 4200}'
+    headers:
+      Content-Type: "application/json"
+  - name: "read user_a profile 1001 (SECURE endpoint)"
+    method: GET
+    url: "/api/users/1001/profile"
+    owner: user_a
