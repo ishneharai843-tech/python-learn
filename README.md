@@ -8,8 +8,8 @@ the route.
 ## Run
 
 ```bash
-python delivery_routes.py
-python -m unittest -v
+python3 delivery_routes.py
+python3 -m unittest -v
 ```
 
 Example output:
